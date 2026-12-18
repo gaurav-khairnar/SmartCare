@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const syncQueueSchema = new mongoose.Schema(
   {
@@ -38,4 +39,4 @@ const syncQueueSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('SyncQueue', syncQueueSchema);
+module.exports = createModel('SyncQueue', syncQueueSchema);

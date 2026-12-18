@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const appointmentSchema = new mongoose.Schema(
   {
@@ -76,4 +77,4 @@ appointmentSchema.index(
   { unique: true, partialFilterExpression: { status: { $ne: 'cancelled' } } }
 );
 
-module.exports = mongoose.model('Appointment', appointmentSchema);
+module.exports = createModel('Appointment', appointmentSchema);

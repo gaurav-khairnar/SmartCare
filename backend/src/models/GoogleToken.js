@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const googleTokenSchema = new mongoose.Schema(
   {
@@ -25,4 +26,4 @@ const googleTokenSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('GoogleToken', googleTokenSchema);
+module.exports = createModel('GoogleToken', googleTokenSchema);

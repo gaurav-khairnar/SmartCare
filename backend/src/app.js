@@ -4,6 +4,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const cronJobs = require('./services/cronJobs');
+const { isLocalDbEnabled, DB_FILE } = require('./config/localDb');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -46,7 +47,11 @@ app.use('/api/notifications', notificationRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
-  res.json({ status: 'healthy', timestamp: new Date() });
+  res.json({
+    status: 'healthy',
+    database: isLocalDbEnabled() ? 'local-json' : 'mongodb',
+    timestamp: new Date()
+  });
 });
 
 // Global Error Handler
@@ -58,36 +63,30 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Connect to MongoDB & Start Server
+// Connect to MongoDB or Local File DB & Start Server
 const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!MONGODB_URI) {
-  console.error('CRITICAL: MONGODB_URI is not defined in environment variables. Database connection skipped.');
+const startApplication = async () => {
+  await seedDatabase();
+  cronJobs.initCronJobs();
+
+  app.listen(PORT, () => {
+    console.log(`[Server] Smart Care backend running on port ${PORT}`);
+  });
+};
+
+if (isLocalDbEnabled()) {
+  console.log(`[Database] Using built-in local JSON storage (${DB_FILE}).`);
+  startApplication();
 } else {
   mongoose
     .connect(MONGODB_URI)
     .then(async () => {
       console.log('[Database] MongoDB Atlas connected successfully.');
-      
-      // Run database seed routine
-      await seedDatabase();
-      
-      // Initialize cron jobs only after successful DB connection
-      cronJobs.initCronJobs();
-      
-      app.listen(PORT, () => {
-        console.log(`[Server] Smart Care backend running on port ${PORT}`);
-      });
+      await startApplication();
     })
     .catch((err) => {
       console.error('[Database Connection Error]:', err.message);
       process.exit(1);
     });
-}
-
-// Fallback listener if Mongo connection is not present (for development check)
-if (!MONGODB_URI) {
-  app.listen(PORT, () => {
-    console.log(`[Server] running in mock mode on port ${PORT} (Database not connected)`);
-  });
 }

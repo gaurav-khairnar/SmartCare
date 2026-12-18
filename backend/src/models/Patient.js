@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const patientSchema = new mongoose.Schema(
   {
@@ -37,4 +38,4 @@ const patientSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('Patient', patientSchema);
+module.exports = createModel('Patient', patientSchema);

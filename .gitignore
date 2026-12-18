@@ -9,6 +9,9 @@ frontend/node_modules/
 # Build folders
 frontend/dist/
 
+# Local demo JSON database
+backend/data/
+
 # Logs
 *.log
 

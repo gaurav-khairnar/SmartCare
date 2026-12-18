@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -32,4 +33,4 @@ const notificationSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('Notification', notificationSchema);
+module.exports = createModel('Notification', notificationSchema);

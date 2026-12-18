@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { createModel } = require('../config/localDb');
 
 const auditLogSchema = new mongoose.Schema({
   userId: {
@@ -20,4 +21,4 @@ const auditLogSchema = new mongoose.Schema({
   },
 });
 
-module.exports = mongoose.model('AuditLog', auditLogSchema);
+module.exports = createModel('AuditLog', auditLogSchema);
