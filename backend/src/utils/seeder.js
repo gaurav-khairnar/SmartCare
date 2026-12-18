@@ -4,8 +4,7 @@ const Patient = require('../models/Patient');
 const Appointment = require('../models/Appointment');
 const MedicationReminder = require('../models/MedicationReminder');
 const Notification = require('../models/Notification');
-
-const formatDateStr = (dateObj) => dateObj.toISOString().split('T')[0];
+const { formatLocalDate: formatDateStr } = require('./dateUtils');
 
 /**
  * Seeds the database with default Indian-origin demo profiles, doctor directory, and sample clinical data.
@@ -160,9 +159,11 @@ const seedDatabase = async () => {
       });
       console.log('[Seeder] Admin account seeded: admin@smartcare.com');
     } else {
-      adminUser.password = 'SmartCare123';
-      await adminUser.save();
-      console.log('[Seeder] Admin account password reset to SmartCare123');
+      if (!(await adminUser.comparePassword('SmartCare123'))) {
+        adminUser.password = 'SmartCare123';
+        await adminUser.save();
+        console.log('[Seeder] Admin account password reset to SmartCare123');
+      }
     }
 
     // 2. Ensure Demo Patient account exists, password is correct, and uses Indian-origin profile
@@ -184,8 +185,11 @@ const seedDatabase = async () => {
       });
       console.log('[Seeder] Demo Patient seeded: patient@smartcare.com');
     } else {
-      patientUser.password = 'SmartCare123';
-      await patientUser.save();
+      if (!(await patientUser.comparePassword('SmartCare123'))) {
+        patientUser.password = 'SmartCare123';
+        await patientUser.save();
+        console.log('[Seeder] Patient account password reset to SmartCare123');
+      }
       demoPatientProfile = await Patient.findOne({ userId: patientUser._id });
       if (demoPatientProfile && demoPatientProfile.name === 'Alex Mercer') {
         demoPatientProfile.name = 'Arjun Deshpande';
@@ -193,7 +197,6 @@ const seedDatabase = async () => {
         await demoPatientProfile.save();
         console.log('[Seeder] Demo Patient updated to Arjun Deshpande');
       }
-      console.log('[Seeder] Patient account password reset to SmartCare123');
     }
 
     // Remove legacy non-Indian demo doctors if present from an earlier seed
@@ -258,8 +261,10 @@ const seedDatabase = async () => {
         const doctorUser = await User.findOne({ email: doc.email });
 
         if (doctorUser) {
-          doctorUser.password = 'SmartCare123';
-          await doctorUser.save();
+          if (!(await doctorUser.comparePassword('SmartCare123'))) {
+            doctorUser.password = 'SmartCare123';
+            await doctorUser.save();
+          }
 
           await Doctor.findOneAndUpdate(
             { userId: doctorUser._id },

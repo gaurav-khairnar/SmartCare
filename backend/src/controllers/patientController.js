@@ -2,6 +2,7 @@ const Patient = require('../models/Patient');
 const Doctor = require('../models/Doctor');
 const Appointment = require('../models/Appointment');
 const MedicationReminder = require('../models/MedicationReminder');
+const { formatLocalDate } = require('../utils/dateUtils');
 
 /**
  * Helper to fetch Patient Profile from authenticated User
@@ -22,7 +23,7 @@ const getPatientProfile = async (userId) => {
 const getDashboardData = async (req, res) => {
   try {
     const patient = await getPatientProfile(req.user._id);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = formatLocalDate(new Date());
 
     // Get closest upcoming appointment
     const upcoming = await Appointment.find({
@@ -31,6 +32,19 @@ const getDashboardData = async (req, res) => {
       status: { $in: ['booked', 'rescheduled'] }
     })
       .sort({ date: 1, time: 1 })
+      .populate('doctorId')
+      .exec();
+
+    // Recent past or completed consultations
+    const pastBookings = await Appointment.find({
+      patientId: patient._id,
+      $or: [
+        { date: { $lt: todayStr } },
+        { status: 'completed' }
+      ]
+    })
+      .sort({ date: -1, time: -1 })
+      .limit(5)
       .populate('doctorId')
       .exec();
 
@@ -53,6 +67,7 @@ const getDashboardData = async (req, res) => {
       patient,
       nextAppointment,
       otherUpcoming,
+      pastBookings,
       reminders
     });
   } catch (error) {

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import API from '../services/api';
 import { ToastContext } from '../context/ToastContext';
+import { formatLocalDate, formatDoctorName } from '../utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowLeft, 
@@ -185,7 +186,7 @@ const BookingWizard = () => {
 
     if (dayDate < today) return true;
 
-    const dateStr = dayDate.toISOString().split('T')[0];
+    const dateStr = formatLocalDate(dayDate);
     if (doctor.leaveDates.includes(dateStr)) return true;
 
     const dayOfWeek = dayDate.getDay();
@@ -275,7 +276,7 @@ const BookingWizard = () => {
                 className="w-16 h-16 rounded-xl object-cover border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 shrink-0"
               />
               <div>
-                <h2 className="text-2xl font-black text-slate-900 dark:text-white">Dr. {doctor.name}</h2>
+                <h2 className="text-2xl font-black text-slate-900 dark:text-white">{formatDoctorName(doctor.name)}</h2>
                 <p className="text-sm font-bold text-primary dark:text-primary-light">{doctor.specialization}</p>
                 <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-1">{doctor.qualification} | {doctor.experience} Years Exp.</p>
               </div>
@@ -347,7 +348,7 @@ const BookingWizard = () => {
               {days.map((dayDate, index) => {
                 if (!dayDate) return <div key={`blank-${index}`} className="aspect-square"></div>;
                 
-                const dateStr = dayDate.toISOString().split('T')[0];
+                const dateStr = formatLocalDate(dayDate);
                 const isSelected = selectedDate === dateStr;
                 const disabled = isDateDisabled(dayDate);
                 const dayNum = dayDate.getDate();
@@ -505,7 +506,7 @@ const BookingWizard = () => {
                     name="severity"
                     value={symptoms.severity}
                     onChange={handleSymptomChange}
-                    className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                    className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                     style={{ paddingLeft: '1rem' }}
                   >
                     <option value="low">Low (Mild discomfort)</option>
@@ -534,7 +535,7 @@ const BookingWizard = () => {
                   name="allergies"
                   value={symptoms.allergies}
                   onChange={handleSymptomChange}
-                  className="form-input text-red-500 bg-white dark:bg-slate-955 dark:border-slate-800"
+                  className="form-input text-red-500 bg-white dark:bg-slate-950 dark:border-slate-800"
                   placeholder="e.g. Penicillin, peanuts"
                 />
               </div>
@@ -583,7 +584,7 @@ const BookingWizard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-semibold text-slate-605 dark:text-slate-400">
               <div className="p-5 bg-slate-50 dark:bg-slate-950/40 rounded-2xl border border-slate-100 dark:border-slate-850 flex flex-col gap-3">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block border-b border-slate-150/40 pb-1">Consulting Details</span>
-                <div className="flex justify-between"><span>Physician:</span><span className="text-slate-950 dark:text-white font-extrabold">Dr. {doctor?.name}</span></div>
+                <div className="flex justify-between"><span>Physician:</span><span className="text-slate-950 dark:text-white font-extrabold">{formatDoctorName(doctor?.name)}</span></div>
                 <div className="flex justify-between"><span>Specialty:</span><span className="text-slate-950 dark:text-white font-extrabold">{doctor?.specialization}</span></div>
                 <div className="flex justify-between"><span>Date:</span><span className="text-slate-950 dark:text-white font-extrabold">{selectedDate}</span></div>
                 <div className="flex justify-between"><span>Time Slot:</span><span className="text-slate-950 dark:text-white font-extrabold">{selectedTime}</span></div>
@@ -657,7 +658,7 @@ const BookingWizard = () => {
             </div>
 
             <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Booking Confirmed!</h2>
-            <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-1 uppercase tracking-wider">Scheduled with Dr. {doctor?.name}</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold mt-1 uppercase tracking-wider">Scheduled with {formatDoctorName(doctor?.name)}</p>
             
             <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-850 rounded-2xl w-full my-6 text-xs font-semibold text-slate-600 dark:text-slate-400 flex flex-col gap-2">
               <div className="flex justify-between"><span>Date:</span><span className="text-slate-900 dark:text-slate-200 font-bold">{selectedDate}</span></div>

@@ -37,11 +37,11 @@ const DoctorProfile = () => {
             specialization: doc.specialization,
             qualification: doc.qualification,
             experience: String(doc.experience),
-            workingDays: doc.workingDays,
-            workingHoursStart: doc.workingHours.start,
-            workingHoursEnd: doc.workingHours.end,
-            slotDuration: String(doc.slotDuration),
-            maxPatientsPerDay: String(doc.maxPatientsPerDay),
+            workingDays: doc.workingDays || [1, 2, 3, 4, 5],
+            workingHoursStart: doc.workingHours?.start || '09:00',
+            workingHoursEnd: doc.workingHours?.end || '17:00',
+            slotDuration: String(doc.slotDuration ?? 30),
+            maxPatientsPerDay: String(doc.maxPatientsPerDay ?? 15),
             profilePhoto: doc.profilePhoto || '',
           });
         }
@@ -122,7 +122,7 @@ const DoctorProfile = () => {
                 name="name"
                 value={formData.name}
                 onChange={handleFormChange}
-                className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
@@ -133,7 +133,7 @@ const DoctorProfile = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleFormChange}
-                className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
@@ -147,7 +147,7 @@ const DoctorProfile = () => {
                 name="specialization"
                 value={formData.specialization}
                 onChange={handleFormChange}
-                className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
@@ -158,7 +158,7 @@ const DoctorProfile = () => {
                 name="qualification"
                 value={formData.qualification}
                 onChange={handleFormChange}
-                className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
@@ -169,7 +169,7 @@ const DoctorProfile = () => {
                 name="experience"
                 value={formData.experience}
                 onChange={handleFormChange}
-                className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
@@ -217,7 +217,7 @@ const DoctorProfile = () => {
                   name="workingHoursStart"
                   value={formData.workingHoursStart}
                   onChange={handleFormChange}
-                  className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                  className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                   required
                 />
               </div>
@@ -231,7 +231,7 @@ const DoctorProfile = () => {
                   name="workingHoursEnd"
                   value={formData.workingHoursEnd}
                   onChange={handleFormChange}
-                  className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                  className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                   required
                 />
               </div>
@@ -246,7 +246,7 @@ const DoctorProfile = () => {
                   name="slotDuration"
                   value={formData.slotDuration}
                   onChange={handleFormChange}
-                  className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                  className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                   required
                 />
               </div>
@@ -257,7 +257,7 @@ const DoctorProfile = () => {
                   name="maxPatientsPerDay"
                   value={formData.maxPatientsPerDay}
                   onChange={handleFormChange}
-                  className="form-input bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                  className="form-input bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                   required
                 />
               </div>

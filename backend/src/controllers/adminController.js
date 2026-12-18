@@ -4,6 +4,7 @@ const Patient = require('../models/Patient');
 const Appointment = require('../models/Appointment');
 const emailService = require('../services/emailService');
 const calendarService = require('../services/calendarService');
+const { formatLocalDate } = require('../utils/dateUtils');
 
 /**
  * @desc    Get Admin Dashboard Stats
@@ -12,7 +13,7 @@ const calendarService = require('../services/calendarService');
  */
 const getDashboardStats = async (req, res) => {
   try {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = formatLocalDate(new Date());
 
     const totalPatients = await Patient.countDocuments();
     const totalDoctors = await Doctor.countDocuments();
@@ -211,7 +212,31 @@ const updateDoctor = async (req, res) => {
     }
 
     // Update Doctor properties
-    Object.assign(doctor, updateData);
+    const allowedFields = [
+      'name',
+      'phone',
+      'specialization',
+      'qualification',
+      'workingDays',
+      'workingHours',
+      'leaveDates',
+      'profilePhoto',
+      'isActive',
+    ];
+    for (const field of allowedFields) {
+      if (updateData[field] !== undefined) {
+        doctor[field] = updateData[field];
+      }
+    }
+    if (updateData.experience !== undefined && updateData.experience !== '') {
+      doctor.experience = Number(updateData.experience);
+    }
+    if (updateData.slotDuration !== undefined && updateData.slotDuration !== '') {
+      doctor.slotDuration = Number(updateData.slotDuration);
+    }
+    if (updateData.maxPatientsPerDay !== undefined && updateData.maxPatientsPerDay !== '') {
+      doctor.maxPatientsPerDay = Number(updateData.maxPatientsPerDay);
+    }
     await doctor.save();
 
     return res.json({ success: true, message: 'Doctor profile updated successfully.', doctor });

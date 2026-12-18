@@ -3,6 +3,7 @@ const Appointment = require('../models/Appointment');
 const Patient = require('../models/Patient');
 const MedicationReminder = require('../models/MedicationReminder');
 const geminiService = require('../services/geminiService');
+const { formatLocalDate } = require('../utils/dateUtils');
 
 /**
  * Helper to fetch Doctor Profile from authenticated User
@@ -23,7 +24,7 @@ const getDoctorProfile = async (userId) => {
 const getDashboardData = async (req, res) => {
   try {
     const doctor = await getDoctorProfile(req.user._id);
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = formatLocalDate(new Date());
 
     // Today's appointments
     const todayAppointments = await Appointment.find({
@@ -47,14 +48,14 @@ const getDashboardData = async (req, res) => {
       .distinct('patientId');
     const recentPatients = await Patient.find({ _id: { $in: recentPatientIds.slice(0, 10) } });
 
-    // Pending summaries (completed or past appointments without diagnosis/notes written)
+    // Pending summaries (past or today's active bookings without diagnosis/notes written)
     const pendingSummaries = await Appointment.find({
       doctorId: doctor._id,
-      $or: [
-        { date: { $lt: todayStr }, status: 'booked' },
-        { date: todayStr, status: 'booked' } // booked but pending consultation
-      ]
-    }).populate('patientId');
+      date: { $lte: todayStr },
+      status: { $in: ['booked', 'rescheduled'] }
+    })
+      .sort({ date: -1, time: -1 })
+      .populate('patientId');
 
     return res.json({
       success: true,
@@ -102,14 +103,28 @@ const updateProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Doctor profile not found.' });
     }
 
-    const { phone, specialization, qualification, experience, workingDays, workingHours, profilePhoto } = req.body;
+    const {
+      name,
+      phone,
+      specialization,
+      qualification,
+      experience,
+      workingDays,
+      workingHours,
+      slotDuration,
+      maxPatientsPerDay,
+      profilePhoto
+    } = req.body;
 
+    if (name) doctor.name = name;
     if (phone) doctor.phone = phone;
     if (specialization) doctor.specialization = specialization;
     if (qualification) doctor.qualification = qualification;
-    if (experience) doctor.experience = Number(experience);
+    if (experience !== undefined && experience !== '') doctor.experience = Number(experience);
     if (workingDays) doctor.workingDays = workingDays;
     if (workingHours) doctor.workingHours = workingHours;
+    if (slotDuration !== undefined && slotDuration !== '') doctor.slotDuration = Number(slotDuration);
+    if (maxPatientsPerDay !== undefined && maxPatientsPerDay !== '') doctor.maxPatientsPerDay = Number(maxPatientsPerDay);
     if (profilePhoto !== undefined) doctor.profilePhoto = profilePhoto;
 
     await doctor.save();

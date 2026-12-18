@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import API from '../services/api';
 import { ToastContext } from '../context/ToastContext';
+import { formatLocalDate } from '../utils/dateUtils';
 import { 
   Search, 
   Calendar, 
@@ -80,7 +81,7 @@ const DoctorSearch = () => {
   const isDoctorAvailableToday = (doctor) => {
     const today = new Date();
     const dayNum = today.getDay(); // 0 to 6
-    const dateStr = today.toISOString().split('T')[0];
+    const dateStr = formatLocalDate(today);
 
     if (doctor.leaveDates.includes(dateStr)) return false;
     return doctor.workingDays.includes(dayNum);

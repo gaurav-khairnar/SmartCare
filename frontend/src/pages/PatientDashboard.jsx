@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../services/api';
 import { ToastContext } from '../context/ToastContext';
+import { formatDoctorName } from '../utils/dateUtils';
 import { motion } from 'framer-motion';
 import { 
   AreaChart, 
@@ -99,6 +100,7 @@ const PatientDashboard = () => {
   const patient = data?.patient;
   const nextAppt = data?.nextAppointment;
   const otherAppts = data?.otherUpcoming || [];
+  const pastBookings = data?.pastBookings || [];
   const reminders = data?.reminders || [];
 
   // Mock Data for Recharts (Vitals Tracker)
@@ -188,8 +190,8 @@ const PatientDashboard = () => {
 
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 dark:text-white">Dr. {nextAppt.doctorId.name}</h3>
-                    <p className="text-xs font-bold text-primary dark:text-primary-light mt-0.5">{nextAppt.doctorId.specialization}</p>
+                    <h3 className="text-2xl font-black text-slate-900 dark:text-white">{formatDoctorName(nextAppt.doctorId?.name)}</h3>
+                    <p className="text-xs font-bold text-primary dark:text-primary-light mt-0.5">{nextAppt.doctorId?.specialization}</p>
                     
                     <div className="flex flex-wrap gap-3 mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">
                       <span className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 px-3 py-1.5 rounded-xl">
@@ -249,6 +251,99 @@ const PatientDashboard = () => {
                 Schedule First Checkup
               </button>
             </motion.div>
+          )}
+
+          {/* Other Upcoming Appointments */}
+          {otherAppts.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 rounded-custom shadow-soft dark:shadow-none">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-base text-slate-800 dark:text-white flex items-center gap-2">
+                  <CalendarDays className="w-5 h-5 text-primary" />
+                  Upcoming Bookings ({otherAppts.length})
+                </h3>
+              </div>
+              <div className="flex flex-col gap-3">
+                {otherAppts.map((appt) => (
+                  <div
+                    key={appt._id}
+                    className="p-4 border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        {formatDoctorName(appt.doctorId?.name)}
+                      </p>
+                      <p className="text-[11px] font-bold text-primary dark:text-primary-light">
+                        {appt.doctorId?.specialization}
+                      </p>
+                      <div className="flex items-center gap-3 mt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{appt.date}</span>
+                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{appt.time}</span>
+                        <span className="uppercase text-[9px] px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-primary">
+                          {appt.status}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleCancelAppointment(appt._id)}
+                        className="btn-secondary text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 py-2 px-3 text-xs"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={() => navigate(`/patient/search?book=${appt.doctorId?._id}`)}
+                        className="btn-primary py-2 px-3 text-xs"
+                      >
+                        Reschedule
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Recent & Past Consultations */}
+          {pastBookings.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-6 rounded-custom shadow-soft dark:shadow-none">
+              <h3 className="font-bold text-base text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+                <FileText className="w-5 h-5 text-slate-400" />
+                Recent &amp; Past Bookings ({pastBookings.length})
+              </h3>
+              <div className="flex flex-col gap-3">
+                {pastBookings.map((appt) => (
+                  <div
+                    key={appt._id}
+                    className="p-4 border border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-950/30 rounded-2xl flex flex-col gap-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                          {formatDoctorName(appt.doctorId?.name)}
+                        </p>
+                        <p className="text-[11px] font-semibold text-slate-400">
+                          {appt.doctorId?.specialization} &bull; {appt.date} at {appt.time}
+                        </p>
+                      </div>
+                      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded uppercase ${
+                        appt.status === 'completed'
+                          ? 'bg-green-50 dark:bg-green-950/30 text-accent'
+                          : appt.status === 'cancelled'
+                          ? 'bg-red-50 dark:bg-red-950/30 text-red-500'
+                          : 'bg-blue-50 dark:bg-blue-950/30 text-primary'
+                      }`}>
+                        {appt.status}
+                      </span>
+                    </div>
+                    {appt.diagnosis && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                        <strong>Diagnosis:</strong> {appt.diagnosis}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Vitals tracker Area Chart */}

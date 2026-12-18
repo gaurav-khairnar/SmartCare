@@ -38,7 +38,7 @@ const getAvailableSlots = async (req, res) => {
     }
 
     // 2. Check if date is a working day
-    const dayOfWeek = new Date(date).getDay();
+    const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
     if (!doctor.workingDays.includes(dayOfWeek)) {
       return res.json({ success: true, categories: { morning: [], afternoon: [], evening: [] }, message: 'Doctor does not work on this day of the week.' });
     }

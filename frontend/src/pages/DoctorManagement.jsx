@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import API from '../services/api';
 import { ToastContext } from '../context/ToastContext';
+import { formatLocalDate } from '../utils/dateUtils';
 import { 
   Plus, 
   Edit, 
@@ -190,7 +191,7 @@ const DoctorManagement = () => {
     if (!leaveDate) return;
 
     // Check if leave date is in past
-    const today = new Date().toISOString().split('T')[0];
+    const today = formatLocalDate(new Date());
     if (leaveDate < today) {
       showToast('Cannot add leave dates in the past.', 'error');
       return;

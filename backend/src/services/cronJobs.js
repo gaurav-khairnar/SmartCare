@@ -7,6 +7,7 @@ const Doctor = require('../models/Doctor');
 const User = require('../models/User');
 const emailService = require('./emailService');
 const calendarService = require('./calendarService');
+const { formatLocalDate } = require('../utils/dateUtils');
 
 /**
  * Initialize all background cron jobs
@@ -40,7 +41,7 @@ const checkMedicationReminders = async () => {
   try {
     const now = new Date();
     const currentHour = now.getHours();
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = formatLocalDate(now);
 
     // Find active reminders
     const reminders = await MedicationReminder.find({
@@ -75,7 +76,7 @@ const checkMedicationReminders = async () => {
 
       if (shouldSend) {
         // Prevent double sending on same day for this time slot
-        const lastSentDate = reminder.lastSent ? new Date(reminder.lastSent).toISOString().split('T')[0] : null;
+        const lastSentDate = reminder.lastSent ? formatLocalDate(new Date(reminder.lastSent)) : null;
         
         // For twice daily, let's check hours difference since last sent
         const hoursDiff = reminder.lastSent ? (now.getTime() - new Date(reminder.lastSent).getTime()) / (1000 * 60 * 60) : 999;
@@ -100,7 +101,7 @@ const checkUpcomingAppointments = async () => {
   try {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    const tomorrowStr = formatLocalDate(tomorrow);
 
     const appointments = await Appointment.find({
       date: tomorrowStr,

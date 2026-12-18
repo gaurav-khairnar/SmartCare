@@ -125,7 +125,7 @@ const PatientProfile = () => {
                 name="dateOfBirth"
                 value={formData.dateOfBirth}
                 onChange={handleFormChange}
-                className="form-input text-slate-500 bg-white dark:bg-slate-955 dark:border-slate-800 dark:text-white"
+                className="form-input text-slate-500 bg-white dark:bg-slate-950 dark:border-slate-800 dark:text-white"
                 required
               />
             </div>
